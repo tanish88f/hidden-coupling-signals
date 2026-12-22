@@ -2,62 +2,82 @@
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
+from figstyle import BLUE, BLUES, COL, FULL, GREY, INK, LIGHT, ORANGE, clean, dot, panel, plt, save
+from figstyle import rows as names
+
 ROOT = Path(__file__).resolve().parent
-RES, TAB = ROOT / "results", ROOT / "paper" / "tables"
-INK, MUTED, GRID, BLUE, ORANGE = "#191919", "#666666", "#e6e6e6", "#257de0", "#f47230"
+RES, FIG, TAB = ROOT / "results", ROOT / "paper" / "figs", ROOT / "paper" / "tables"
 TARGETS = {"change_ahead": "Change in 63-day correlation", "next_correlation": "Correlation, next 21 days"}
 PERIODS = {"to April 2021": "2005 to Apr 2021", "from May 2021": "May 2021 to Oct 2026", "all days": "All days"}
-
-
-def style(ax):
-    ax.set_axisbelow(True)
-    ax.grid(axis="y", color=GRID, lw=0.8)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(length=0, colors=MUTED, labelsize=9.5)
+MARKETS = {"E": "equities", "C": "credit", "R": "rates", "V": "volatility"}
 
 
 def summary(layer, tail):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10.6, 4.1), gridspec_kw={"width_ratios": [1.1, 1]})
-    on = [p for p in layer["planted"] if p["planted"]]
-    a.plot([p["base"] for p in on], [100 * p["credit_named"] for p in on], "o-", color=BLUE, lw=2, ms=8, mec="white", mew=1.3)
-    real = layer["persistence"]["all days"]["median"].values()
-    a.axvspan(min(real), max(real), color=ORANGE, alpha=0.3, lw=0)
-    a.text(min(real) - 0.012, 88, "real\nmarkets", fontsize=9.5, ha="right", va="center")
-    a.set_ylim(-4, 104)
-    a.set_xlim(0.27, 1.0)
-    a.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
-    a.set_xlabel("how much of a move the other markets keep the next day", fontsize=9.5, color=MUTED)
-    a.set_title("LCP: how often it finds a planted source", loc="left", fontsize=11, pad=10)
-    style(a)
+    fig = plt.figure(figsize=(FULL, 2.35))
+    a, b, c = (fig.add_axes([left, .2, width, .65]) for left, width in ((.085, .205), (.36, .25), (.69, .30)))
+    p, y = layer["persistence"], np.arange(4)[::-1]
+    for k, off, color, label in (("events", .13, ORANGE, "ten crises"), ("shuffled", -.13, BLUE, "shuffled days")):
+        dot(a, [p[k]["median"][m] for m in MARKETS], y + off, color, label=label)
+    a.axvline(.75, color=INK, lw=.8)
+    a.text(.756, -.62, "limit", fontsize=7, va="center")
+    names(a, MARKETS.values(), y)
+    a.set_xlim(.73, 1)
+    a.set_ylim(-.8, 4.1)
+    a.set_xticks([.75, 1], ["0.75", "1"])
+    a.set_xlabel("persistence, day to day")
+    a.legend(loc="upper left", bbox_to_anchor=(.02, 1.05), ncol=1, handletextpad=.1, labelspacing=.2)
+    clean(a, "x")
+    panel(a, "a", "LCP: crises look like noise", x=-.4)
 
-    rows = [(t, p) for t in TARGETS for p in ("to April 2021", "from May 2021")]
-    cell = [tail[t][p] for t, p in rows]
-    x = np.array([0, 1, 2.5, 3.5])
-    low, high = (np.array([100 * c[k] for c in cell]) for k in ("moved_5th", "moved_95th"))
-    b.bar(x, high - low, bottom=low, width=0.5, color="#dedede", label="same signal, moved in time (90%)")
-    b.plot(x, [100 * c["gain"] for c in cell], "o", color=BLUE, ms=9, mec="white", mew=1.3, label="signal")
-    b.axhline(0, color=MUTED, lw=0.9)
-    b.set_xticks(x, ["to Apr\n2021", "after"] * 2)
-    span = high.max() - low.min()
-    b.set_ylim(low.min() - 0.05 * span, high.max() + 0.42 * span)
-    for m, t in ((0.5, "change in\ncorrelation"), (3.0, "next month's\ncorrelation")):
-        b.text(m, high.max() + 0.06 * span, t, ha="center", va="bottom", fontsize=9.5)
-    b.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}")
-    b.set_title("SESL: variance explained beyond simple\nstatistics, percentage points", loc="left", fontsize=11, pad=10)
-    b.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, handletextpad=0.5, columnspacing=1.4)
-    style(b)
-    fig.tight_layout(w_pad=3)
-    fig.savefig(ROOT / "figures" / "summary.png", dpi=200, bbox_inches="tight")
-    fig.savefig(ROOT / "paper" / "summary.pdf", bbox_inches="tight", metadata={"CreationDate": None})
-    plt.close(fig)
+    on = [q for q in layer["planted"] if q["planted"]]
+    real = p["all days"]["median"].values()
+    b.axvspan(min(real), max(real), color=ORANGE, alpha=.35, lw=0)
+    b.plot([q["base"] for q in on], [100 * q["credit_named"] for q in on], "o-", color=BLUE, ms=4.6, mec="white", mew=.7)
+    b.text(min(real) - .012, 88, "real\nmarkets", fontsize=7, ha="right", va="center")
+    b.set_xlim(.27, 1)
+    b.set_ylim(-3, 104)
+    b.set_yticks([0, 50, 100])
+    b.set_xlabel("persistence of the other markets")
+    b.set_ylabel("planted source found (%)", labelpad=1)
+    clean(b)
+    panel(b, "b", "LCP: blind where it matters")
+
+    cell = [tail[t][q] for t in TARGETS for q in ("to April 2021", "from May 2021")]
+    x = np.array([0, 1, 2.4, 3.4])
+    low, high = (np.array([100 * q[k] for q in cell]) for k in ("moved_5th", "moved_95th"))
+    c.bar(x, high - low, bottom=low, width=.5, color=LIGHT, label="moved in time, 90%")
+    c.axhline(0, color=INK, lw=.8)
+    dot(c, x, [100 * q["gain"] for q in cell], BLUE, label="signal")
+    c.set_xticks(x, ["to Apr\n2021", "after"] * 2)
+    c.set_ylim(-2.9, 4)
+    c.set_yticks([-2, 0, 2])
+    for m, t in ((.5, "change in\ncorrelation"), (2.9, "next month's\ncorrelation")):
+        c.text(m, 2.05, t, ha="center", va="bottom", fontsize=7)
+    c.set_ylabel("$R^2$ added (points)", labelpad=1)
+    c.legend(loc="upper left", bbox_to_anchor=(-.03, 1.06), ncol=2, handletextpad=.4, columnspacing=1.1)
+    clean(c)
+    panel(c, "c", "SESL: nothing added")
+    save(fig, "summary", FIG, ROOT / "figures/summary.png")
+
+
+def july(r):
+    """What the July comparison really measured."""
+    r = r["as_in_july"]
+    v = [100 * r[k] for k in ("simple", "simple_same_rows", "with_signal")]
+    fig = plt.figure(figsize=(COL, 1.35))
+    ax = fig.add_axes([.42, .27, .56, .71])
+    y = np.array([2, 1, 0])
+    ax.hlines(y, 0, v, color=[GREY, BLUES[2], ORANGE], lw=7)
+    for yi, vi in zip(y, v):
+        ax.text(vi + .3, yi, f"{vi:.1f}", va="center", fontsize=7)
+    names(ax, ["simple model,\nfrom 2001", "simple model,\nfrom 2003", "with signal,\nfrom 2003"], y)
+    ax.set_xlim(0, 16.5)
+    ax.set_ylim(-.5, 2.5)
+    ax.set_xlabel("out-of-sample $R^2$ (%)")
+    clean(ax, "x")
+    save(fig, "july", FIG)
 
 
 def table(name, spec, head, rows):
@@ -67,11 +87,10 @@ def table(name, spec, head, rows):
 
 
 def main():
-    plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.labelcolor": INK})
     TAB.mkdir(exist_ok=True)
-    (ROOT / "figures").mkdir(exist_ok=True)
     layer, tail = (json.loads((RES / f).read_text()) for f in ("layer_test.json", "tail_forecast.json"))
     summary(layer, tail["history from 1990"])
+    july(json.loads((RES / "july_check.json").read_text()))
 
     pc = lambda v: f"{100 * v:.0f}\\%"
     p = layer["persistence"]

@@ -6,7 +6,7 @@
 \title{Layered Pressure and the Body of the Tail:\\ Two Signals of Hidden Market Coupling That Failed}
 \author{Tanish Singh}
 \affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
-\date{Version 1.0, December 2026}
+\date{Working paper, version 1.1, December 2026}
 
 \begin{document}
 \maketitle
@@ -33,29 +33,23 @@ left open. Where did the stress start? And do the extremes of returns say someth
 
 I built a signal for each question in June and July 2026. LCP is related to the idea of critical slowing down, in which a system close to a tipping point
 returns to normal more slowly \citep{Scheffer2009}. \citet{Guttal2016} find no such slowing before stock market crashes. SESL is related to work that applies geometry
-and topology to returns \citep{GideaKatz2018}. Both signals failed their first tests on real data. This paper repeats the tests, explains why the signals failed, and corrects two
-things I got wrong. Table~\ref{tab:map} lists the results.
+and topology to returns \citep{GideaKatz2018}. Both signals failed their first tests on real data. This paper repeats the tests, explains the failures, and corrects two
+things I got wrong.
 
-\begin{table}[t]
-\caption{What the paper shows, and on what basis.}\label{tab:map}
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55\columnwidth}>{\raggedright\arraybackslash}p{0.40\columnwidth}@{}}
-\toprule
-Result & Basis\\
-\midrule
-LCP names no source of stress. & June 2026 run, repeated here on 25 series\\
-LCP could not have found one on price levels. & Shuffled days, simulated markets\\
-The loss first reported for the tail-state signal was mostly an unequal comparison. & July 2026 run, repeated\\
-The repaired signal does not improve forecasts of correlation. & 30 industries, 2005--2026\\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{What the data show.}
+Fig.~\ref{fig:summary} gives the main results. LCP names no single source of stress, and on price levels it could not have found one: it gives the same reading when the days are shuffled.
+The tail-state signal does not improve forecasts of correlation, in a test that would have found a modest effect.
+
+\paragraph{What is corrected.}
+In June I took LCP's silence as evidence that crises have no single source. It is not evidence of anything. In July I reported that the tail-state signal cuts the explained variance by more than half. Most
+of that came from comparing models trained on different years (Fig.~\ref{fig:july}).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.94\textwidth]{summary.pdf}
-\caption{Left: share of 200 simulated samples in which LCP names credit when credit is the planted source with persistence 0.97. The band holds the median persistence of the four real markets. Right: out-of-sample $R^2$ added by
-the tail-state signal. Grey bars hold 90\% of 1{,}000 copies of the signal moved in time.}
+\includegraphics[width=\textwidth]{figs/summary.pdf}
+\caption{The main results. (a) Median persistence that LCP measures in ten crises and on shuffled days. A market counts as under pressure above $0.75$. (b) Share of 200 simulated samples in which LCP names
+credit when credit is the planted source with persistence $0.97$. The band holds the median persistence of the four real markets. (c) Out-of-sample $R^2$ that the tail-state signal adds to
+simple statistics. Grey bars hold 90\% of 1{,}000 copies of the signal moved in time.}
 \label{fig:summary}
 \end{figure*}
 
@@ -87,7 +81,7 @@ A second rule, with thresholds set on the calm years 2013--2014, required the le
 limit of 0.75 in every window, and the lead of the most persistent market looks the same as in the crises. The reason is that prices are close to random walks. In 200 days of a random walk the median estimate of $\rho$ is 0.98, and it is below 0.90 only 1\% of the time, in line with \citet{DickeyFuller1979}. A
 limit of 0.75 means that half of a move is gone in 2.4 days, and price levels do not behave like that in calm or in crisis.
 
-Simulated markets show the cost. I plant a source by giving credit a persistence of 0.97 and vary the persistence of the other three (Fig.~\ref{fig:summary}, left). The detector names credit in 90\% of samples when the others are at 0.3, 24\% at 0.75
+Simulated markets show the cost. I plant a source by giving credit a persistence of 0.97 and vary the persistence of the other three (Fig.~\ref{fig:summary}(b)). The detector names credit in 90\% of samples when the others are at 0.3, 24\% at 0.75
 and at most 2\% from 0.8 upward. The medians in real markets are 0.94 to 0.97.
 
 So the detector's silence says nothing about whether crises have a source, and my earlier conclusion does not follow from it. The four markets becoming persistent together is not a feature of
@@ -109,8 +103,15 @@ and drawdown of the last 63 days. Each of these 16 numbers is replaced by one of
 is high when the graph is well connected, when its spectrum is concentrated and when the average distance is small. The idea is that industries whose extremes look alike may be coupled before their
 correlation shows it.
 
-\paragraph{What was wrong with the first test.} In July the signal seemed to do harm: with it, the out-of-sample $R^2$ for the change in correlation fell from 0.144 to 0.056. Repeating the run shows two faults. The signal needs a longer
-history than the simple statistics, so the model with it was trained on data from January 2003 and the simple model on data from February 2001. On the same rows the simple model scores 0.071. The signal then costs 0.015 and not 0.088.
+\paragraph{What was wrong with the first test.} In July the signal seemed to do harm: with it, the out-of-sample $R^2$ for the change in correlation fell from 0.144 to 0.056. Repeating the run gives 0.145 and 0.056, and shows two faults. The signal needs a longer
+history than the simple statistics, so the model with it was trained on data from January 2003 and the simple model on data from February 2001. On the same rows the simple model scores 0.071 (Fig.~\ref{fig:july}). The signal then costs 0.015 and not 0.088.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/july.pdf}
+\caption{The July comparison taken apart. The first bar was compared with the third. The second bar is the simple model fitted on the same years as the third.}
+\label{fig:july}
+\end{figure}
 
 The second fault is in the signal. It had a fourth part, the size of the largest cluster. On 99.6\% of days all 30 industries form one cluster, so this part has almost no variance, and when it does change its standardized value explodes. On 28 November 2008
 it reached $-261$ standard deviations and took the signal to $-64$, against a usual spread of 0.6. Removing it changes July's result little, to 0.051. I leave it out from here on.
@@ -124,7 +125,7 @@ The July data ended in April 2021, so the 1{,}361 days after that are fresh. For
 target.
 
 
-\paragraph{Result.} The signal adds nothing (Table~\ref{tab:forecast} and Fig.~\ref{fig:summary}, right). The gain is negative in both periods for next month's correlation. For the change in correlation it is $+0.008$ on the fresh days, which moved copies reach 14\% of the time.
+\paragraph{Result.} The signal adds nothing (Table~\ref{tab:forecast} and Fig.~\ref{fig:summary}(c)). The gain is negative in both periods for next month's correlation. For the change in correlation it is $+0.008$ on the fresh days, which moved copies reach 14\% of the time.
 If the data start in 2000, as they did in July, the picture is the same: the smallest $p$-value over both targets and periods is 0.07.
 
 \paragraph{Could the test have found something?} I replace the signal with one that explains a known share of what the simple statistics leave over. At a share of 5\% the test detects it in 99.5\% of samples for the change in correlation and in 92\% for next month's
@@ -143,9 +144,10 @@ one. A failed test only means something if the method would have passed had the 
 \item Nothing here is a trading signal, and no trading result is claimed.
 \end{enumerate}
 
-\section*{Reproducibility}
+\section*{Data and code}
 Code, the June plan, the June and July results and the scripts behind each number are at
-\url{https://github.com/tanish88f/hidden-coupling-signals}. Prices and index data are not redistributed. Scripts download them.
+\href{https://github.com/tanish88f/hidden-coupling-signals}{github.com/tanish88f/hidden-coupling-signals} and archived at
+\href{https://doi.org/10.6084/m9.figshare.35469013}{doi.org/10.6084/m9.figshare.35469013}. Prices and index data are not redistributed. Scripts download them.
 
 \section*{Use of AI tools}
 The author used AI tools under their direction in conducting the research and preparing this manuscript. The author takes

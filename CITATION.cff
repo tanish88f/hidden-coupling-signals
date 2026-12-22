@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite the paper and the software release."
 title: "Layered Pressure and the Body of the Tail: Two Signals of Hidden Market Coupling That Failed"
 type: software
-version: "1.0"
+version: "1.1"
 authors:
   - given-names: "Tanish"
     family-names: "Singh"
