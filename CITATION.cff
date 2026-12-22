@@ -19,7 +19,7 @@ keywords:
 abstract: >-
   Code, saved results and paper on two signals of hidden market coupling, Layered Coupling Pressure and the tail-state
   signal, with the reasons why both failed on real data.
-doi: "10.6084/m9.figshare.35469013"
+# reserved, not active yet: doi: "10.6084/m9.figshare.35469013"
 preferred-citation:
   type: article
   status: preprint
@@ -29,5 +29,5 @@ preferred-citation:
       family-names: "Singh"
       orcid: "https://orcid.org/0009-0004-4755-6169"
   year: 2026
-  journal: "Figshare preprint"
-  doi: "10.6084/m9.figshare.35469010"
+  url: "https://github.com/tanish88f/hidden-coupling-signals"
+  # reserved, not active yet: doi: "10.6084/m9.figshare.35469010"
