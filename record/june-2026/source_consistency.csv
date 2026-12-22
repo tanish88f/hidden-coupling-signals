@@ -1,0 +1,13 @@
+episode,hypothesis,modal_label,modal_source,consistency
+CalmI,abstain|common,exogenous_jump,,mismatch
+CalmII,abstain|common,exogenous_jump,,mismatch
+GFC,C,common_factor,,mismatch
+FlashCrash,abstain,common_factor,,partial
+EuroDowngrade,C|common,common_factor,,match
+ChinaDeval,common|C,common_factor,,match
+Jan2016,common|C,exogenous_jump,,mismatch
+Volmageddon,V|E,exogenous_jump,,mismatch
+Q4_2018,R|E|common,exogenous_jump,,mismatch
+COVID,exogenous|abstain,exogenous_jump,,match
+Rates2022,R,exogenous_jump,,mismatch
+Banking2023,C,common_factor,,mismatch

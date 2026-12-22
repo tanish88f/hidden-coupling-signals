@@ -1,0 +1,236 @@
+{
+ "real": {
+  "event_windows": 284,
+  "calm_windows": 130,
+  "named_a_source": 4,
+  "labels": {
+   "Calm 2013-14": {
+    "exogenous_jump": 77,
+    "common_factor": 3
+   },
+   "Calm 2017": {
+    "exogenous_jump": 50
+   },
+   "Global financial crisis": {
+    "exogenous_jump": 40,
+    "common_factor": 7
+   },
+   "Flash crash": {
+    "exogenous_jump": 18
+   },
+   "Euro crisis, U.S. downgrade": {
+    "exogenous_jump": 27,
+    "common_factor": 7
+   },
+   "China devaluation": {
+    "exogenous_jump": 17,
+    "common_factor": 4
+   },
+   "January 2016": {
+    "exogenous_jump": 17
+   },
+   "Volatility spike 2018": {
+    "exogenous_jump": 17
+   },
+   "Late 2018": {
+    "exogenous_jump": 11,
+    "common_factor": 10
+   },
+   "Covid": {
+    "exogenous_jump": 25
+   },
+   "Rate rises 2022": {
+    "common_factor": 57,
+    "exogenous_jump": 2
+   },
+   "Bank failures 2023": {
+    "exogenous_jump": 12,
+    "common_factor": 9,
+    "multi_source": 4
+   }
+  }
+ },
+ "second_rule": {
+  "limits": {
+   "common": 0.45140584221112867,
+   "persistence": 0.9880610775938863,
+   "gap": 0.03293208949182565,
+   "jump": 5.924705324270926
+  },
+  "events_fired": 0,
+  "gap_exceeded": 0.014084507042253521
+ },
+ "shuffled_named_a_source": {
+  "windows": 850,
+  "share": 0.0
+ },
+ "persistence": {
+  "all days": {
+   "median": {
+    "E": 0.969702338330786,
+    "C": 0.9722145545781667,
+    "R": 0.9679721824190781,
+    "V": 0.9385337206000345
+   },
+   "above_0.75": 0.998792270531401,
+   "all_above_0.75": 0.9951690821256038,
+   "gap_quantiles": [
+    -0.02399458612830222,
+    0.002124695881455141,
+    0.02636642898386485,
+    0.04625626659470432
+   ],
+   "gap_exceeded": 0.028985507246376812,
+   "second_rule_fires": 0.0,
+   "windows": 207
+  },
+  "events": {
+   "median": {
+    "E": 0.9732441513047771,
+    "C": 0.9709483073780988,
+    "R": 0.9697457372549189,
+    "V": 0.9458081359695998
+   },
+   "above_0.75": 1.0,
+   "all_above_0.75": 1.0,
+   "gap_quantiles": [
+    -0.03553472130279542,
+    0.0004640860169119465,
+    0.014769317568015522,
+    0.0375406554659341
+   ],
+   "gap_exceeded": 0.014084507042253521,
+   "second_rule_fires": 0.0,
+   "windows": 284
+  },
+  "shuffled": {
+   "median": {
+    "E": 0.9769993315833272,
+    "C": 0.9771861590562589,
+    "R": 0.9715296270022833,
+    "V": 0.9752058470394116
+   },
+   "above_0.75": 1.0,
+   "all_above_0.75": 1.0,
+   "gap_quantiles": [
+    -0.00842318396953363,
+    0.002268700301440052,
+    0.018293484946537028,
+    0.0318777839494901
+   ],
+   "gap_exceeded": 0.009761904761904762,
+   "second_rule_fires": 0.00011904761904761905,
+   "windows": 8400
+  }
+ },
+ "planted": [
+  {
+   "base": 0.3,
+   "planted": true,
+   "credit_named": 0.895,
+   "any_source": 0.895
+  },
+  {
+   "base": 0.3,
+   "planted": false,
+   "credit_named": 0.0,
+   "any_source": 0.0
+  },
+  {
+   "base": 0.5,
+   "planted": true,
+   "credit_named": 0.87,
+   "any_source": 0.87
+  },
+  {
+   "base": 0.5,
+   "planted": false,
+   "credit_named": 0.0,
+   "any_source": 0.0
+  },
+  {
+   "base": 0.6,
+   "planted": true,
+   "credit_named": 0.81,
+   "any_source": 0.815
+  },
+  {
+   "base": 0.6,
+   "planted": false,
+   "credit_named": 0.005,
+   "any_source": 0.005
+  },
+  {
+   "base": 0.7,
+   "planted": true,
+   "credit_named": 0.58,
+   "any_source": 0.75
+  },
+  {
+   "base": 0.7,
+   "planted": false,
+   "credit_named": 0.05,
+   "any_source": 0.175
+  },
+  {
+   "base": 0.75,
+   "planted": true,
+   "credit_named": 0.24,
+   "any_source": 0.69
+  },
+  {
+   "base": 0.75,
+   "planted": false,
+   "credit_named": 0.125,
+   "any_source": 0.655
+  },
+  {
+   "base": 0.8,
+   "planted": true,
+   "credit_named": 0.02,
+   "any_source": 0.63
+  },
+  {
+   "base": 0.8,
+   "planted": false,
+   "credit_named": 0.01,
+   "any_source": 0.64
+  },
+  {
+   "base": 0.85,
+   "planted": true,
+   "credit_named": 0.0,
+   "any_source": 0.455
+  },
+  {
+   "base": 0.85,
+   "planted": false,
+   "credit_named": 0.0,
+   "any_source": 0.505
+  },
+  {
+   "base": 0.9,
+   "planted": true,
+   "credit_named": 0.0,
+   "any_source": 0.36
+  },
+  {
+   "base": 0.9,
+   "planted": false,
+   "credit_named": 0.0,
+   "any_source": 0.45
+  },
+  {
+   "base": 0.95,
+   "planted": true,
+   "credit_named": 0.0,
+   "any_source": 0.175
+  },
+  {
+   "base": 0.95,
+   "planted": false,
+   "credit_named": 0.0,
+   "any_source": 0.185
+  }
+ ]
+}

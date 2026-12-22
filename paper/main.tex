@@ -1,0 +1,155 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{twocolumn}
+\hypersetup{pdftitle={Layered Pressure and the Body of the Tail: Two Signals of Hidden Market Coupling That Failed},pdfauthor={Tanish Singh}}
+
+\title{Layered Pressure and the Body of the Tail:\\ Two Signals of Hidden Market Coupling That Failed}
+\author{Tanish Singh}
+\affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
+\date{Version 1.0, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I report two attempts to measure market coupling that ordinary correlation misses. Layered Coupling Pressure (LCP) looks for the market
+in which stress starts, by asking which one has stopped reverting to its usual level. The tail-state signal (SESL) looks at how alike the recent extremes of 30 industries are
+and asks whether that predicts how correlated they will be. Neither works. LCP named no source in ten episodes of market stress, and I had read this as evidence that
+crises hit all markets at once. That reading was wrong. On price levels its test for lost reversion passes almost always, even after the days are shuffled at random, and in
+simulations it cannot find a planted source once the other markets are as persistent as real ones. The tail-state signal
+adds nothing to simple statistics in 5{,}471 daily forecasts from 2005 to 2026, 1{,}361 of them made after the first study's data ended. That study had reported that the signal makes forecasts
+much worse. Most of that loss came from comparing two models trained on different years. The forecast test is able to detect a
+planted signal that explains 5\% of what the simple statistics leave over.
+\end{abstract}
+\begin{keywords}
+systemic risk; critical slowing down; unit roots; tail dependence; correlation forecasting; negative results
+\end{keywords}
+\jel{C52; C53; C58; G01}
+
+\section{Introduction}\label{sec:intro}
+
+Common measures of systemic risk, such as the absorption ratio of \citet{Kritzman2011}, summarize how much markets move together. Two questions are
+left open. Where did the stress start? And do the extremes of returns say something about future correlation that volatility and correlation do not?
+
+I built a signal for each question in June and July 2026. LCP is related to the idea of critical slowing down, in which a system close to a tipping point
+returns to normal more slowly \citep{Scheffer2009}. \citet{Guttal2016} find no such slowing before stock market crashes. SESL is related to work that applies geometry
+and topology to returns \citep{GideaKatz2018}. Both signals failed their first tests on real data. This paper repeats the tests, explains why the signals failed, and corrects two
+things I got wrong. Table~\ref{tab:map} lists the results.
+
+\begin{table}[t]
+\caption{What the paper shows, and on what basis.}\label{tab:map}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55\columnwidth}>{\raggedright\arraybackslash}p{0.40\columnwidth}@{}}
+\toprule
+Result & Basis\\
+\midrule
+LCP names no source of stress. & June 2026 run, repeated here on 25 series\\
+LCP could not have found one on price levels. & Shuffled days, simulated markets\\
+The loss first reported for the tail-state signal was mostly an unequal comparison. & July 2026 run, repeated\\
+The repaired signal does not improve forecasts of correlation. & 30 industries, 2005--2026\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{summary.pdf}
+\caption{Left: share of 200 simulated samples in which LCP names credit when credit is the planted source with persistence 0.97. The band holds the median persistence of the four real markets. Right: out-of-sample $R^2$ added by
+the tail-state signal. Grey bars hold 90\% of 1{,}000 copies of the signal moved in time.}
+\label{fig:summary}
+\end{figure*}
+
+\section{Layered Coupling Pressure}\label{sec:lcp}
+
+\paragraph{The detector.} Take four markets: equities ($E$), credit ($C$), interest rates ($R$) and volatility ($V$). Every series is turned into a price level and standardized with its last 252 days.
+In a window of 200 days the detector removes the components shared by all markets, takes the main remaining factor of each, and measures its persistence $\rho$, the correlation
+between its value on one day and the next. A market with $\rho>0.75$ counts as no longer reverting. If one market other than equities passes, and there was
+no jump and no common shock, it is named as the source.
+
+All thresholds were set on simulated data and fixed in a plan saved minutes before the detector was run on real data, on 7 June 2026. The plan was not deposited in a public registry. The run named no source in any of ten episodes from 2007 to 2023.
+A second rule, with thresholds set on the calm years 2013--2014, required the leading market to be more persistent than the others by an unusual margin. It never fired. I concluded that real crises are common events with no single source.
+
+\paragraph{The same run again.} Table~\ref{tab:persistence} uses the unchanged detector on 25 series from Yahoo Finance, April 2007 to December 2024. It names a source in 4 of 414 windows, all in the 2023 bank failures and all as
+``several sources''. The second rule fires in none of the 284 windows from the ten episodes.
+
+\begin{table}[t]
+\centering\setlength{\tabcolsep}{3pt}
+\caption{Persistence in the ten episodes and on shuffled days.}
+\label{tab:persistence}
+\small
+\input{tables/persistence}
+
+\smallskip
+\begin{minipage}{\columnwidth}\footnotesize 284 windows from the ten episodes, and 8{,}400 windows from 200 random orders of the days. The lead is the persistence of the most persistent of $C$, $R$ and $V$ minus the highest among the other markets.\end{minipage}
+\end{table}
+
+\paragraph{Why it could not work.} The last column of Table~\ref{tab:persistence} is the same data with the days in random order. Nothing starts anywhere in such data. All four markets still pass the
+limit of 0.75 in every window, and the lead of the most persistent market looks the same as in the crises. The reason is that prices are close to random walks. In 200 days of a random walk the median estimate of $\rho$ is 0.98, and it is below 0.90 only 1\% of the time, in line with \citet{DickeyFuller1979}. A
+limit of 0.75 means that half of a move is gone in 2.4 days, and price levels do not behave like that in calm or in crisis.
+
+Simulated markets show the cost. I plant a source by giving credit a persistence of 0.97 and vary the persistence of the other three (Fig.~\ref{fig:summary}, left). The detector names credit in 90\% of samples when the others are at 0.3, 24\% at 0.75
+and at most 2\% from 0.8 upward. The medians in real markets are 0.94 to 0.97.
+
+So the detector's silence says nothing about whether crises have a source, and my earlier conclusion does not follow from it. The four markets becoming persistent together is not a feature of
+crises. Shuffled days show it too.
+
+
+\begin{table*}[t]
+\centering
+\caption{Out-of-sample $R^2$ of the simple statistics, and what the tail-state signal adds.}
+\label{tab:forecast}
+\small
+\input{tables/forecast}
+\end{table*}
+
+\section{The tail-state signal}\label{sec:sesl}
+
+\paragraph{The signal.} Tail measures usually keep the largest loss or an average of the largest. SESL keeps more of the tail. For each of 30 U.S. industries it takes the 1st, 5th, 10th and 20th largest loss, gain, volatility-scaled move
+and drawdown of the last 63 days. Each of these 16 numbers is replaced by one of eight levels, with cutoffs from earlier data. Industries with similar levels are joined in a graph, five neighbours each. The signal
+is high when the graph is well connected, when its spectrum is concentrated and when the average distance is small. The idea is that industries whose extremes look alike may be coupled before their
+correlation shows it.
+
+\paragraph{What was wrong with the first test.} In July the signal seemed to do harm: with it, the out-of-sample $R^2$ for the change in correlation fell from 0.144 to 0.056. Repeating the run shows two faults. The signal needs a longer
+history than the simple statistics, so the model with it was trained on data from January 2003 and the simple model on data from February 2001. On the same rows the simple model scores 0.071. The signal then costs 0.015 and not 0.088.
+
+The second fault is in the signal. It had a fourth part, the size of the largest cluster. On 99.6\% of days all 30 industries form one cluster, so this part has almost no variance, and when it does change its standardized value explodes. On 28 November 2008
+it reached $-261$ standard deviations and took the signal to $-64$, against a usual spread of 0.6. Removing it changes July's result little, to 0.051. I leave it out from here on.
+
+\paragraph{The test.} I forecast two things each day: the change in the average 63-day correlation of the industries over the next 21 days, and their average correlation in the next 21 days. The simple model uses 12 statistics: the size of the tail,
+volatility, correlation, the first factor's share of variance, the VIX, the yield curve slope and the credit spread, with recent changes. The second model adds the part of the signal
+that simple statistics do not explain, and its 21-day change. Both are linear regressions fitted on the same earlier days, leaving out the last 26 and refitted every 63. This follows \citet{WelchGoyal2008}, who found that many predictors of stock returns fail
+out of sample. Returns are from Kenneth French's data library and start in 1990. Yields and the VIX are from FRED.
+
+The July data ended in April 2021, so the 1{,}361 days after that are fresh. For a $p$-value I move the signal in time by a random amount, 1{,}000 times. This keeps its own behaviour and breaks its link with the
+target.
+
+
+\paragraph{Result.} The signal adds nothing (Table~\ref{tab:forecast} and Fig.~\ref{fig:summary}, right). The gain is negative in both periods for next month's correlation. For the change in correlation it is $+0.008$ on the fresh days, which moved copies reach 14\% of the time.
+If the data start in 2000, as they did in July, the picture is the same: the smallest $p$-value over both targets and periods is 0.07.
+
+\paragraph{Could the test have found something?} I replace the signal with one that explains a known share of what the simple statistics leave over. At a share of 5\% the test detects it in 99.5\% of samples for the change in correlation and in 92\% for next month's
+correlation. At 2\% it does so in 83\% and 50\%. A useful signal would have been found. A very weak one may have been missed.
+
+\section{Lessons and limits}\label{sec:limits}
+
+Three checks would have saved both projects time. Two models can only be compared on the same training days. Shuffling the days shows what a statistic does when there is nothing to find, and here it matched the real data. And planting an effect shows whether the method can see
+one. A failed test only means something if the method would have passed had the effect been there.
+
+\begin{enumerate}
+\item The analyses in this paper were designed after the first results were known. They are not registered tests.
+\item The simulated markets are independent of each other, which is easier for LCP than real data.
+\item The LCP result concerns price levels and this detector. It does not rule out that stress starts in one market, or that measures based on lagged effects \citep{Billio2012} can show it.
+\item The tail-state test covers one universe of industries, two targets and linear models. The July study also tried hedging errors and other targets, and the signal helped none of them.
+\item Nothing here is a trading signal, and no trading result is claimed.
+\end{enumerate}
+
+\section*{Reproducibility}
+Code, the June plan, the June and July results and the scripts behind each number are at
+\url{https://github.com/tanish88f/hidden-coupling-signals}. Prices and index data are not redistributed. Scripts download them.
+
+\section*{Use of AI tools}
+The author used AI tools under their direction in conducting the research and preparing this manuscript. The author takes
+responsibility for the work and its conclusions.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

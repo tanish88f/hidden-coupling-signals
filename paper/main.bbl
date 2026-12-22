@@ -1,0 +1,59 @@
+\begin{thebibliography}{7}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Billio et~al.(2012)Billio, Getmansky, Lo, and Pelizzon]{Billio2012}
+Monica Billio, Mila Getmansky, Andrew~W. Lo, and Loriana Pelizzon.
+\newblock Econometric measures of connectedness and systemic risk in the
+  finance and insurance sectors.
+\newblock \emph{Journal of Financial Economics}, 104\penalty0 (3):\penalty0
+  535--559, 2012.
+\newblock \doi{10.1016/j.jfineco.2011.12.010}.
+
+\bibitem[Dickey and Fuller(1979)]{DickeyFuller1979}
+David~A. Dickey and Wayne~A. Fuller.
+\newblock Distribution of the estimators for autoregressive time series with a
+  unit root.
+\newblock \emph{Journal of the American Statistical Association}, 74\penalty0
+  (366a):\penalty0 427--431, 1979.
+\newblock \doi{10.1080/01621459.1979.10482531}.
+
+\bibitem[Gidea and Katz(2018)]{GideaKatz2018}
+Marian Gidea and Yuri Katz.
+\newblock Topological data analysis of financial time series: Landscapes of
+  crashes.
+\newblock \emph{Physica A}, 491:\penalty0 820--834, 2018.
+\newblock \doi{10.1016/j.physa.2017.09.028}.
+
+\bibitem[Guttal et~al.(2016)Guttal, Raghavendra, Goel, and Hoarau]{Guttal2016}
+Vishwesha Guttal, Srinivas Raghavendra, Nikunj Goel, and Quentin Hoarau.
+\newblock Lack of critical slowing down suggests that financial meltdowns are
+  not critical transitions, yet rising variability could signal systemic risk.
+\newblock \emph{PLOS ONE}, 11\penalty0 (1):\penalty0 e0144198, 2016.
+\newblock \doi{10.1371/journal.pone.0144198}.
+
+\bibitem[Kritzman et~al.(2011)Kritzman, Li, Page, and Rigobon]{Kritzman2011}
+Mark Kritzman, Yuanzhen Li, S{\'e}bastien Page, and Roberto Rigobon.
+\newblock Principal components as a measure of systemic risk.
+\newblock \emph{The Journal of Portfolio Management}, 37\penalty0 (4):\penalty0
+  112--126, 2011.
+\newblock \doi{10.3905/jpm.2011.37.4.112}.
+
+\bibitem[Scheffer et~al.(2009)]{Scheffer2009}
+Marten Scheffer et~al.
+\newblock Early-warning signals for critical transitions.
+\newblock \emph{Nature}, 461\penalty0 (7260):\penalty0 53--59, 2009.
+\newblock \doi{10.1038/nature08227}.
+
+\bibitem[Welch and Goyal(2008)]{WelchGoyal2008}
+Ivo Welch and Amit Goyal.
+\newblock A comprehensive look at the empirical performance of equity premium
+  prediction.
+\newblock \emph{Review of Financial Studies}, 21\penalty0 (4):\penalty0
+  1455--1508, 2008.
+\newblock \doi{10.1093/rfs/hhm014}.
+
+\end{thebibliography}

@@ -1,0 +1,9 @@
+episode,kind,detail
+CalmI,prior_mismatch_or_nodata,"label=exogenous_jump src=None hyp=['abstain', 'common']"
+CalmII,prior_mismatch_or_nodata,"label=exogenous_jump src=None hyp=['abstain', 'common']"
+GFC,prior_mismatch_or_nodata,label=common_factor src=None hyp=['C']
+Jan2016,prior_mismatch_or_nodata,"label=exogenous_jump src=None hyp=['common', 'C']"
+Volmageddon,prior_mismatch_or_nodata,"label=exogenous_jump src=None hyp=['V', 'E']"
+Q4_2018,prior_mismatch_or_nodata,"label=exogenous_jump src=None hyp=['R', 'E', 'common']"
+Rates2022,prior_mismatch_or_nodata,label=exogenous_jump src=None hyp=['R']
+Banking2023,prior_mismatch_or_nodata,label=common_factor src=None hyp=['C']

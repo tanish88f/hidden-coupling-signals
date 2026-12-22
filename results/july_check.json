@@ -1,0 +1,23 @@
+{
+ "broken_part": {
+  "share_of_days_one_cluster": 0.9955509029049987,
+  "lowest_after_2000": -260.61843487593416,
+  "signal_lowest_after_2000": -64.296274,
+  "date": "2008-11-28",
+  "usual_spread_of_signal": 0.6033116074082069
+ },
+ "as_in_july": {
+  "simple": 0.14454874510758942,
+  "simple_same_rows": 0.0710614396545981,
+  "with_signal": 0.05598456882883107,
+  "first_row_simple": "2001-02-02",
+  "first_row_signal": "2003-01-09"
+ },
+ "repaired": {
+  "simple": 0.14454874510758942,
+  "simple_same_rows": 0.0710614396545981,
+  "with_signal": 0.05103718846016536,
+  "first_row_simple": "2001-02-02",
+  "first_row_signal": "2003-01-09"
+ }
+}
