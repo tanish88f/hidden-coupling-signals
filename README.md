@@ -5,7 +5,7 @@ name the market where stress starts. The tail-state signal (SESL) asks whether i
 are about to become more correlated. Both failed on real data. This project shows why, and corrects two conclusions I
 first drew from them.
 
-![Three panels. a: the persistence LCP measures in crises and on shuffled days is nearly the same, between 0.94 and 0.98, far above its limit of 0.75. b: how often LCP finds a planted source, falling from 90% to zero as the other markets become more persistent, with real markets where it is zero. c: variance explained by the tail-state signal beyond simple statistics, four values near zero, all inside the range of the same signal moved in time.](figures/summary.png)
+![Three panels. a: the persistence LCP measures in crises and on shuffled days is nearly the same, between 0.94 and 0.98, far above its limit of 0.75. b: how often LCP finds a planted source, falling from 90% to zero as the other markets become more persistent, with real markets where it is zero; a control with nothing planted shows it naming some source in up to 65% of samples. c: variance explained by the tail-state signal beyond simple statistics, four values near zero, all inside the range of the same signal moved in time.](figures/summary.png)
 
 **a:** LCP gives the same reading in crises and on shuffled days. **b:** it finds a planted source only when the other
 markets quickly return to normal. Prices do not. **c:** the tail-state signal explains no more of future correlation than
