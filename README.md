@@ -29,10 +29,12 @@ The paper is [paper/main.pdf](paper/main.pdf). It has not been peer reviewed.
 | SESL: variance explained beyond simple statistics, change in correlation, 2005–2026 | −0.1 points | −1.2 to +0.5 points |
 | SESL: the same for next month's correlation | −0.3 points | −1.0 to +1.0 points |
 
-- LCP cannot work on price levels. Its limit means that half of a move is gone in 2.4 days, and prices are close to
+- On real data LCP mostly stops at its checks for jumps (313 of 414 windows) and common shocks (97), before
+  persistence is read.
+- Its persistence test cannot work on price levels. Its limit means that half of a move is gone in 2.4 days, and prices are close to
   random walks. A planted source is found in 90% of samples when the other markets revert fast and in none when they
-  behave like real ones.
-- The SESL test does work. It finds a planted signal that explains 5% of the remaining variance in at least 92% of samples.
+  are as persistent as real ones.
+- The SESL test can see an effect. It finds a planted signal that explains 5% of the remaining variance in at least 92% of samples.
 
 ## Two corrections
 

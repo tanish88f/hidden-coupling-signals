@@ -1,4 +1,4 @@
-\begin{thebibliography}{7}
+\begin{thebibliography}{10}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -21,6 +21,22 @@ David~A. Dickey and Wayne~A. Fuller.
   (366a):\penalty0 427--431, 1979.
 \newblock \doi{10.1080/01621459.1979.10482531}.
 
+\bibitem[Diebold and Y{\i}lmaz(2014)]{DieboldYilmaz2014}
+Francis~X. Diebold and Kamil Y{\i}lmaz.
+\newblock On the network topology of variance decompositions: Measuring the
+  connectedness of financial firms.
+\newblock \emph{Journal of Econometrics}, 182\penalty0 (1):\penalty0 119--134,
+  2014.
+\newblock \doi{10.1016/j.jeconom.2014.04.012}.
+
+\bibitem[Diks et~al.(2019)Diks, Hommes, and Wang]{Diks2019}
+Cees Diks, Cars Hommes, and Juanxi Wang.
+\newblock Critical slowing down as an early warning signal for financial
+  crises?
+\newblock \emph{Empirical Economics}, 57\penalty0 (4):\penalty0 1201--1228,
+  2019.
+\newblock \doi{10.1007/s00181-018-1527-3}.
+
 \bibitem[Gidea and Katz(2018)]{GideaKatz2018}
 Marian Gidea and Yuri Katz.
 \newblock Topological data analysis of financial time series: Landscapes of
@@ -41,6 +57,13 @@ Mark Kritzman, Yuanzhen Li, S{\'e}bastien Page, and Roberto Rigobon.
 \newblock \emph{The Journal of Portfolio Management}, 37\penalty0 (4):\penalty0
   112--126, 2011.
 \newblock \doi{10.3905/jpm.2011.37.4.112}.
+
+\bibitem[Longin and Solnik(2001)]{LonginSolnik2001}
+Fran{\c{c}}ois Longin and Bruno Solnik.
+\newblock Extreme correlation of international equity markets.
+\newblock \emph{The Journal of Finance}, 56\penalty0 (2):\penalty0 649--676,
+  2001.
+\newblock \doi{10.1111/0022-1082.00340}.
 
 \bibitem[Scheffer et~al.(2009)]{Scheffer2009}
 Marten Scheffer et~al.
