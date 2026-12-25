@@ -1,4 +1,4 @@
-\begin{thebibliography}{10}
+\begin{thebibliography}{11}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -64,6 +64,12 @@ Fran{\c{c}}ois Longin and Bruno Solnik.
 \newblock \emph{The Journal of Finance}, 56\penalty0 (2):\penalty0 649--676,
   2001.
 \newblock \doi{10.1111/0022-1082.00340}.
+
+\bibitem[Phillips(1987)]{Phillips1987}
+Peter C.~B. Phillips.
+\newblock Time series regression with a unit root.
+\newblock \emph{Econometrica}, 55\penalty0 (2):\penalty0 277--301, 1987.
+\newblock \doi{10.2307/1913237}.
 
 \bibitem[Scheffer et~al.(2009)]{Scheffer2009}
 Marten Scheffer et~al.

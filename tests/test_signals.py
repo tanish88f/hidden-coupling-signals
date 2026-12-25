@@ -1,3 +1,4 @@
+import itertools
 import json
 import pathlib
 import sys
@@ -9,6 +10,7 @@ import pytest
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "analysis")]
 import layer_test  # noqa: E402
+import persistence_check  # noqa: E402
 import tail_forecast  # noqa: E402
 import tail_state  # noqa: E402
 
@@ -89,8 +91,63 @@ def test_detector_finds_a_source_only_when_other_markets_revert(base, planted, l
 def test_random_walks_always_pass_the_persistence_limit():
     rng = np.random.default_rng(6)
     walks = rng.standard_normal((2000, 200)).cumsum(1)
-    rho = [np.corrcoef(w[:-1], w[1:])[0, 1] for w in walks]
-    assert np.mean(np.array(rho) > 0.75) > 0.999
+    assert np.mean(persistence_check.lag_one(walks)[0] > 0.75) > 0.999
+
+
+def test_theorem1_every_series_is_above_the_floor():
+    rng = np.random.default_rng(8)
+    e = rng.standard_normal((3000, 80))
+    phi = rng.uniform(0, 1.02, 3000)
+    x = np.zeros_like(e)
+    for t in range(1, 80):
+        x[:, t] = phi * x[:, t - 1] + e[:, t]
+    x += rng.uniform(-1, 1, (3000, 1)) * np.arange(80)          # trends are series too
+    r, q = persistence_check.lag_one(x)
+    assert (q < 1).sum() > 2000
+    assert np.all(r[q < 1] >= np.sqrt(1 - q[q < 1] ** 2) - 1e-12)
+
+
+def test_theorem1_equality_when_the_change_is_orthogonal():
+    rng = np.random.default_rng(9)
+    v = rng.standard_normal(40)
+    e = rng.standard_normal(40)
+    e -= v * (e @ v) / (v @ v)
+    e *= 0.4 * np.linalg.norm(v) / np.linalg.norm(e)
+    u = v - e
+    q = np.linalg.norm(e) / np.linalg.norm(u)
+    assert u @ v / np.linalg.norm(u) / np.linalg.norm(v) == pytest.approx(np.sqrt(1 - q ** 2))
+
+
+@pytest.mark.parametrize("M", [2, 7, 30, 252])
+def test_corollary2_the_trailing_mean_deviation_is_a_moving_average(M):
+    y = np.random.default_rng(10).standard_normal(1000).cumsum()
+    d = y[M - 1:] - np.convolve(y, np.full(M, 1 / M), "valid")
+    w = (M - 1 - np.arange(M - 1)) / M
+    np.testing.assert_allclose(d, np.convolve(np.diff(y), w, "valid"), atol=1e-9)
+    assert (w[1:] * w[:-1]).sum() / (w ** 2).sum() == pytest.approx((2 * M - 4) / (2 * M - 1))
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_theorem2a_bound_for_random_laws_and_rules(seed):
+    rng = np.random.default_rng(seed)
+    K, values = 4, 50
+    P = rng.dirichlet(np.full(values, 0.3), K)
+    Q = rng.dirichlet(np.full(values, 0.3))
+    delta = rng.dirichlet(np.ones(K + 1), values)[:, :K]                # may name no market
+    success = np.mean([delta[:, k] @ P[k] for k in range(K)])
+    assert success <= 1 / K + np.mean(np.clip(P - Q, 0, None).sum(1)) + 1e-12
+
+
+def test_theorem2b_a_rule_that_treats_markets_alike():
+    """Exchangeable values: name the largest, at random among ties."""
+    weights = {v: (1 + sum(v)) ** 2 + max(v) for v in itertools.product(range(4), repeat=3)}
+    total = sum(weights.values())
+    named = np.zeros(3)
+    for v, w in weights.items():
+        best = [k for k in range(3) if v[k] == max(v)]
+        for k in best:
+            named[k] += w / total / len(best)
+    np.testing.assert_allclose(named, 1 / 3)
 
 
 def test_shuffling_keeps_each_day_whole(returns):
@@ -110,8 +167,9 @@ def test_saved_results_support_the_paper():
     layer = json.loads((ROOT / "results" / "layer_test.json").read_text())
     assert layer["second_rule"]["events_fired"] == 0
     assert layer["persistence"]["shuffled"]["all_above_0.75"] > 0.99
-    far = [p for p in layer["planted"] if p["base"] >= 0.85 and p["planted"]]
-    assert all(p["credit_named"] < 0.02 for p in far)
+    planted = json.loads((ROOT / "results" / "planted_source.json").read_text())
+    far = [p for p in planted if p["others"] >= 0.85 and p["planted"]]
+    assert far and all(p["detector_names_credit"] < 0.02 for p in far)
     tail = json.loads((ROOT / "results" / "tail_forecast.json").read_text())["history from 1990"]
     assert min(v["p"] for t in tail_forecast.TARGETS for k, v in tail[t].items() if k != "planted") > 0.05
 

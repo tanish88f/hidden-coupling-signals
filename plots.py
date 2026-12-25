@@ -1,6 +1,6 @@
 """Draw the figures and the paper's tables from the saved results. Run: python plots.py
 
-The mechanism figure also draws a few seeded simulations with the repository's own simulator and detector.
+The first figure also draws seeded simulated series; the results it shows are read from results/.
 """
 import json
 import sys
@@ -10,13 +10,13 @@ import numpy as np
 import pandas as pd
 
 from figstyle import (BAND_BLUE, BAND_ORANGE, BLUE, BLUES, COL, DASH, DOT, FULL, GREEN, GREY, INK, LIGHT,
-                      MUTED, ORANGE, RUSTS, SEQ_BLUE, clean, dot, label, plt, save)
+                      MUTED, ORANGE, RUSTS, clean, dot, label, plt, save)
 from figstyle import rows as names
 
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(ROOT / "analysis"), str(ROOT / "layers")]
-import cfp_estimator as estimator  # noqa: E402
 import layer_test  # noqa: E402
+from persistence_check import LIMIT, lag_one, walk_sample  # noqa: E402
 from tail_state import expanding_z  # noqa: E402
 
 RES, FIG, TAB = ROOT / "results", ROOT / "paper" / "figs", ROOT / "paper" / "tables"
@@ -24,8 +24,11 @@ TARGETS = {"change_ahead": "Change in 63-day correlation", "next_correlation": "
 PERIODS = {"to April 2021": "2005 to Apr 2021", "from May 2021": "May 2021 to Oct 2026", "all days": "All days"}
 MARKETS = {"E": "equities", "C": "credit", "R": "rates", "V": "volatility"}
 HUES = {"E": BLUE, "C": ORANGE, "R": GREEN, "V": "#6b6f75"}
-LIMIT = 0.75
 minus = lambda s: s.replace("-", "−")  # noqa: E731
+
+
+def load(name):
+    return json.loads((RES / name).read_text())
 
 
 def axes(fig, left, bottom, width, height, **kw):
@@ -39,132 +42,114 @@ def head(fig, x, y, letter, title):
     fig.text(x / w, y / h, f"({letter})  {title}", fontsize=8, va="baseline", ha="left")
 
 
-# ---------------------------------------------------------------- how the layer detector sees, and why it cannot
-def lcp(layer):
-    fig = plt.figure(figsize=(FULL, 4.3))
-    real = layer["persistence"]["all days"]["median"]
-    lo, hi = min(real.values()), max(real.values())
+def ar_sample(phi, samples, rng, window=200, burn=300):
+    e = rng.standard_normal((samples, window + burn))
+    s = np.zeros_like(e)
+    for k in range(1, window + burn):
+        s[:, k] = phi * s[:, k - 1] + e[:, k]
+    return s[:, -window:]
 
-    # (a) what a persistence means
-    a = axes(fig, .42, 2.50, 2.60, 1.42)
-    t = np.linspace(0, 40, 400)
-    a.axhline(0.5, color=INK, lw=.7, ls=DASH)
-    for rho, col, text, x, y in ((LIMIT, INK, "limit 0.75:\nhalf gone in 2.4 days", 4.4, .29),
-                                 (lo, BLUES[1], f"{lo:.2f}: in {np.log(.5) / np.log(lo):.0f} days", 27.5, .045),
-                                 (hi, BLUES[4], f"{hi:.2f}: in {np.log(.5) / np.log(hi):.0f} days", 25, .60)):
-        a.plot(t, rho ** t, color=col, lw=1.3)
-        half = np.log(.5) / np.log(rho)
-        a.plot([half, half], [0, .5], color=col, lw=.7, ls=DOT)
-        dot(a, half, .5, col, 4.2)
-        label(a, x, y, text, color=col, va="bottom", linespacing=1.1)
-    a.fill_between(t, 0, LIMIT ** t, color=LIGHT, lw=0)
-    label(a, .6, .07, "reverts", color=MUTED, fontsize=6.6)
-    a.set_xlim(0, 40)
-    a.set_ylim(0, 1.02)
-    a.set_yticks([0, .5, 1], ["0", "half", "all"])
-    a.set_xlabel("days after a move", labelpad=1)
-    a.set_ylabel(r"share of the move left, $\rho^{t}$", labelpad=0)
+
+# ---------------------------------------------------------------- the two limits of the persistence check
+def principle():
+    fig = plt.figure(figsize=(FULL, 2.45))
+    rng = np.random.default_rng(20261226)
+
+    # (a) the floor of Theorem 1
+    a = axes(fig, .42, .42, 1.90, 1.68)
+    q = np.linspace(0, 1, 400)
+    floor = np.sqrt(1 - q ** 2)
+    a.fill_between(q, floor, 1.05, color=LIGHT, lw=0)
+    a.plot(q, floor, color=INK, lw=1.2)
+    a.axhline(LIMIT, color=INK, lw=.9, ls=DASH)
+    edge = np.sqrt(1 - LIMIT ** 2)
+    a.plot([edge, edge], [0, LIMIT], color=INK, lw=.7, ls=DOT)
+    for phi, col, text, x, y in ((0.3, GREY, "persistence\n0.3", 1.20, .47), (LIMIT, BLUES[2], "0.75", .80, .83)):
+        r, c = lag_one(ar_sample(phi, 500, rng))
+        a.plot(c, r, "o", ms=1.6, mew=0, color=col, alpha=.6)
+        label(a, x, y, text, color=col, ha="center", va="bottom", fontsize=6.8, linespacing=1.1)
+    r, c = walk_sample(200, "standardized", 500, rng)
+    a.plot(c, r, "o", ms=1.6, mew=0, color=RUSTS[2], alpha=.6)
+    label(a, .24, 1.0, "random walks", color=RUSTS[2], fontsize=6.8, va="bottom")
+    label(a, .02, LIMIT - .02, "limit 0.75", va="top", fontsize=6.8)
+    label(a, .52, .60, "floor\n$\\sqrt{1-q^2}$", ha="right", va="top", fontsize=6.8, linespacing=1.15)
+    a.set_xlim(0, 1.36)
+    a.set_ylim(0, 1.06)
+    a.set_yticks([0, .25, .5, .75, 1], ["0", ".25", ".5", ".75", "1"])
+    a.set_xticks([0, .5, edge, 1], ["0", "0.5", "0.66", "1"])
+    a.set_xlabel("daily changes relative to the series, $q$", labelpad=1)
+    a.set_ylabel(r"lag-one correlation $r$", labelpad=1)
     clean(a)
 
-    # (b) what 200 days can measure
-    b = axes(fig, 3.62, 2.50, 3.30, 1.42)
-    rng = np.random.default_rng(20261223)
+    # (b) what one window of 200 days measures
+    b = axes(fig, 2.66, .42, 2.10, 1.68)
     bins = np.linspace(.1, 1.0, 181)
-    for phi, col, name, x, y in ((0.3, GREY, "true 0.3", .30, 6.6), (LIMIT, INK, "true 0.75", .665, 10.2),
-                                 (0.97, BLUES[2], "0.97", .925, 17), (1.0, RUSTS[2], "random\nwalk", .997, 37)):
-        e = rng.standard_normal((20000, 500))
-        s = np.zeros_like(e)
-        for k in range(1, 500):
-            s[:, k] = phi * s[:, k - 1] + e[:, k]
-        w = s[:, -200:]
-        w = w - w.mean(1, keepdims=True)
-        u, v = w[:, :-1], w[:, 1:]
-        r = ((u - u.mean(1, keepdims=True)) * (v - v.mean(1, keepdims=True))).mean(1) / (u.std(1) * v.std(1))
+    for phi, col, text, x, y in ((0.3, GREY, "true 0.3", .30, 7), (LIMIT, BLUES[2], "true 0.75", .66, 10.5),
+                                 (0.97, BLUES[4], "0.97", .915, 17), (1.0, RUSTS[2], "random walk", .90, 37)):
+        r = lag_one(ar_sample(phi, 20_000, rng, burn=300))[0]
         density = np.histogram(r, bins=bins, density=True)[0]
         b.stairs(density, bins, fill=True, color=col, alpha=.22)
         b.stairs(density, bins, color=col, lw=.9)
-        label(b, x, y, name, color=col, ha="center", va="bottom", linespacing=1.0, fontsize=6.8)
+        label(b, x, y, text, color=col, ha="center", va="bottom", linespacing=1.0, fontsize=6.8)
     b.axvline(LIMIT, color=INK, lw=.9, ls=DASH)
-    label(b, LIMIT - .01, 36, "limit", ha="right")
-    for m, v in real.items():
-        b.plot([v, v], [0, 5.0], color=HUES[m], lw=1.1, zorder=4)
-    label(b, .12, 36, "ticks at the foot: medians of\nthe four real markets", color=MUTED, va="top", fontsize=6.6, linespacing=1.15)
-    b.set_xlim(.1, 1.015)
-    b.set_ylim(0, 45)
+    for v in load("layer_test.json")["persistence"]["all days"]["median"].values():
+        b.plot([v, v], [-4.2, -0.8], color=INK, lw=.9, zorder=4)
+    label(b, .12, 44, "ticks at the foot: medians\nof the four real markets", color=MUTED, va="top", fontsize=6.6,
+          linespacing=1.15)
+    b.set_xlim(.1, 1.02)
+    b.set_ylim(-4.6, 45)
+    b.axhline(0, color="#3c3f43", lw=.5)
     b.set_yticks([])
-    b.set_xlabel(r"persistence $\rho$ measured in one window of 200 days", labelpad=1)
+    b.set_xlabel(r"$r$ measured in 200 days", labelpad=1)
     clean(b)
     b.spines["left"].set_visible(False)
 
-    # (c) the factors the detector reads, in simulated markets with credit planted at 0.97
-    for base, y0 in ((0.3, 1.14), (0.95, .38)):
-        x, idx = layer_test.simulated(base, 0.97, np.random.default_rng(7))
-        left = estimator.breadth_gated_purge(x, idx, 2.9)[0]
-        ax = axes(fig, .42, y0, 2.60, .60)
-        text = []
-        for m in "ERVC":
-            f = estimator._layer_top_factor(left, idx, m)
-            f = f * np.sign(np.dot(f, x[:, idx[m]].mean(1))) / f.std()
-            ax.plot(f, color=ORANGE if m == "C" else GREY, lw=1.0 if m == "C" else .55, alpha=1 if m == "C" else .75, zorder=3 if m == "C" else 2)
-            text.append(float(np.corrcoef(f[:-1], f[1:])[0, 1]))
-        others = text[:3]
-        ax.set_xlim(0, 199)
-        ax.set_ylim(-3.6, 5.4)
-        ax.set_yticks([-3, 0, 3], ["−3", "0", "3"])
-        clean(ax)
-        label(ax, 1, 5.3, f"others revert at {base:g}: measured {min(others):.2f} to {max(others):.2f}", color="#55585c", va="top", fontsize=6.8)
-        label(ax, 198, 5.3, f"credit {text[3]:.2f}", color=ORANGE, va="top", ha="right", fontsize=6.8)
-        if y0 > 1:
-            ax.set_xticklabels([])
-        else:
-            ax.set_xlabel("day in the window", labelpad=1)
-    w, h = fig.get_size_inches()
-    fig.text(.10 / w, 1.06 / h, "market factor", rotation=90, va="center", ha="center", fontsize=7.2)
+    # (c) naming the planted source
+    c = axes(fig, 5.14, .42, 1.78, 1.68)
+    rows = [row for row in load("planted_source.json") if row["planted"]]
+    x = [row["others"] for row in rows]
+    c.axhline(100 / 3, color=INK, lw=.8, ls=DOT)
+    label(c, .29, 100 / 3 - 3, "1 in 3", va="top", fontsize=6.8)
+    y = [100 * row["most_persistent"]["C"] for row in rows]
+    c.plot(x, y, color=GREEN, lw=1.1, ls=DASH)
+    dot(c, x, y, GREEN, 3.8, hollow=True)
+    y = [100 * row["detector_names_credit"] for row in rows]
+    c.plot(x, y, color=INK)
+    dot(c, x, y, INK, 3.8)
+    label(c, .29, 88, "detector", va="top")
+    label(c, .99, 39, "most persistent\nof three", color=GREEN, va="bottom", ha="right", fontsize=6.8, linespacing=1.1)
+    c.set_xlim(.27, 1)
+    c.set_ylim(-3, 104)
+    c.set_yticks([0, 50, 100])
+    c.set_xlabel("persistence of the other markets", labelpad=1)
+    c.set_ylabel("credit named (% of samples)", labelpad=0)
+    clean(c)
 
-    # (d) the map of the detector
-    m = pd.read_csv(RES / "layer_map.csv").pivot(index="source", columns="others", values="credit_named")
-    d = axes(fig, 4.10, .38, 2.45, 1.45)
-    im = d.imshow(100 * m.to_numpy(), cmap=SEQ_BLUE, vmin=0, vmax=110, aspect="auto", origin="lower")
-    for (i, j), v in np.ndenumerate(100 * m.to_numpy()):
-        d.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.2, color="white" if v > 55 else INK)
-    d.set_xticks(range(m.shape[1]), [f"{v:g}".lstrip("0") for v in m.columns])
-    d.set_yticks(range(m.shape[0]), [f"{v:g}".lstrip("0") for v in m.index])
-    d.tick_params(length=0, pad=2, labelsize=6.6)
-    d.set_xlabel("persistence of the other markets", labelpad=1)
-    d.set_ylabel("persistence of the planted source", labelpad=1)
-    for side in d.spines.values():
-        side.set_visible(False)
-    col = m.shape[1] - 1
-    d.add_patch(plt.Rectangle((col - .5, -.5), 1, m.shape[0], fill=False, ec=ORANGE, lw=1.5, clip_on=False))
-    d.text(col + .62, (m.shape[0] - 1) / 2, f"real markets\n({lo:.2f} to {hi:.2f})", rotation=90, color=ORANGE,
-           ha="left", va="center", fontsize=6.8, linespacing=1.1)
-
-    head(fig, .02, 4.12, "a", "what a persistence means")
-    head(fig, 3.40, 4.12, "b", "what a window can measure")
-    head(fig, .02, 2.00, "c", "simulated markets, credit planted at 0.97")
-    head(fig, 3.60, 2.00, "d", "credit named (% of simulated samples)")
-    save(fig, "lcp", FIG)
+    head(fig, .02, 2.28, "a", "a smooth series passes")
+    head(fig, 2.50, 2.28, "b", "what a window can measure")
+    head(fig, 4.82, 2.28, "c", "naming a planted source")
+    save(fig, "principle", FIG, ROOT / "figures/principle.png")
 
 
-# ---------------------------------------------------------------- main results
-def summary(layer, tail):
-    fig = plt.figure(figsize=(FULL, 2.5))
-    a, b, c = axes(fig, .40, .42, 2.05, 1.62), axes(fig, 3.52, .42, 1.50, 1.62), axes(fig, 5.52, .42, 1.42, 1.62)
-
+# ---------------------------------------------------------------- the detector on real markets
+def real():
+    fig = plt.figure(figsize=(FULL, 2.15))
+    a = axes(fig, .46, .40, 5.60, 1.62)
     d = pd.read_csv(RES / "layer_windows.csv", parse_dates=["date"])
     for start, end in layer_test.EVENTS.values():
         a.axvspan(pd.Timestamp(start), pd.Timestamp(end), color="#ededee", lw=0)
     for m in MARKETS:
-        a.plot(d.date, d[f"rho_{m}"], "o", color=HUES[m], ms=1.7, mew=0, alpha=.8)
+        a.plot(d.date, d[f"rho_{m}"], "o", color=HUES[m], ms=1.8, mew=0, alpha=.8)
     a.axhline(LIMIT, color=INK, lw=.9, ls=DASH)
     below = d[[f"rho_{m}" for m in MARKETS]].le(LIMIT).any(axis=1)
     assert below.sum() == 2 and not d.period[below].isin(list(layer_test.EVENTS)).any()  # as the caption says
     label(a, pd.Timestamp("2007-09-01"), LIMIT - .006, "the detector's limit, 0.75", va="top")
     a.set_ylim(.70, 1.005)
     a.set_xlim(pd.Timestamp("2007-06-01"), pd.Timestamp("2023-12-01"))
-    a.set_xticks([pd.Timestamp(f"{y}-01-01") for y in (2008, 2012, 2016, 2020)], ["2008", "2012", "2016", "2020"])
+    years = (2008, 2012, 2016, 2020)
+    a.set_xticks([pd.Timestamp(f"{y}-01-01") for y in years], [str(y) for y in years])
     a.set_yticks([.7, .8, .9, 1.0])
-    a.set_ylabel(r"persistence $\rho$ in each window", labelpad=1)
+    a.set_ylabel(r"$r$ in each window", labelpad=1)
     a.set_xlabel("end of window (crises shaded)", labelpad=1)
     clean(a)
     for i, (m, name) in enumerate(MARKETS.items()):
@@ -172,86 +157,28 @@ def summary(layer, tail):
         dot(a, x, y - .028 * (i % 2), HUES[m], 3.6)
         label(a, x + pd.Timedelta(days=150), y - .028 * (i % 2), name, color=HUES[m], va="center")
 
-    # medians in the ten crises and on the same returns with the days in random order
-    s = axes(fig, 2.52, .42, .46, 1.62)
-    for k, (kind, col) in enumerate((("events", ORANGE), ("shuffled", BLUE))):
-        dot(s, [k] * 4, [layer["persistence"][kind]["median"][m] for m in MARKETS], col, 4.2, hollow=True)
+    layer = load("layer_test.json")
+    s = axes(fig, 6.22, .40, .70, 1.62)
+    for k, kind in enumerate(("events", "shuffled")):
+        for m in MARKETS:
+            dot(s, k, layer["persistence"][kind]["median"][m], HUES[m], 4.2)
     s.axhline(LIMIT, color=INK, lw=.9, ls=DASH)
     s.set_xlim(-.6, 1.6)
     s.set_ylim(.70, 1.005)
     s.set_yticks([])
-    s.set_xticks([])
-    for k, (text, col) in enumerate((("crises", ORANGE), ("shuffled", BLUE))):
-        label(s, k, .925, text, color=col, rotation=90, ha="center", va="top", fontsize=6.8)
+    s.set_xticks([0, 1], ["crises", "shuffled"], fontsize=6.6)
+    s.tick_params(length=0)
     s.set_xlabel("medians", labelpad=1)
     clean(s)
     s.spines["left"].set_visible(False)
-
-    planted = [q for q in layer["planted"] if q["planted"]]
-    nothing = [q for q in layer["planted"] if not q["planted"]]
-    base = [q["base"] for q in planted]
-    real = layer["persistence"]["all days"]["median"].values()
-    b.axvspan(min(real), max(real), color=ORANGE, alpha=.3, lw=0)
-    b.plot(base, [100 * q["any_source"] for q in nothing], color=GREY, lw=1.1, ls=DASH)
-    dot(b, base, [100 * q["any_source"] for q in nothing], GREY, 3.6, hollow=True)
-    b.plot(base, [100 * q["credit_named"] for q in planted], color=BLUE)
-    dot(b, base, [100 * q["credit_named"] for q in planted], BLUE, 4.4)
-    label(b, .29, 76, "credit planted:\ncredit named", color=BLUE, va="top", linespacing=1.1)
-    label(b, .29, 46, "nothing planted:\nsome source named", color="#686d73", va="top", linespacing=1.1)
-    label(b, min(real) - .012, 97, "real\nmarkets", color=ORANGE, ha="right", va="top", linespacing=1.1)
-    b.set_xlim(.27, 1)
-    b.set_ylim(-3, 104)
-    b.set_yticks([0, 50, 100])
-    b.set_xlabel("persistence of the other markets", labelpad=1)
-    b.set_ylabel("simulated samples (%)", labelpad=0)
-    clean(b)
-
-    x = np.array([0, 1, 2.4, 3.4])
-    cell = [tail[t][q] for t in TARGETS for q in ("to April 2021", "from May 2021")]
-    for xi, q in zip(x, cell):
-        c.fill_between([xi - .3, xi + .3], 100 * q["moved_5th"], 100 * q["moved_95th"], color=LIGHT, lw=0)
-        c.plot([xi - .3, xi + .3], [100 * q["moved_median"]] * 2, color=GREY, lw=.9)
-    c.axhline(0, color=INK, lw=.8)
-    dot(c, x, [100 * q["gain"] for q in cell], BLUE, 4.8)
-    c.set_xticks(x, ["to Apr\n2021", "after"] * 2)
-    c.tick_params(axis="x", length=0)
-    c.set_xlim(-.55, 3.95)
-    c.set_ylim(-2.9, 3.6)
-    c.set_yticks([-2, 0, 2])
-    for m, text in ((.5, "change in\ncorrelation"), (2.9, "next month's\ncorrelation")):
-        c.text(m, 2.35, text, ha="center", va="bottom", fontsize=6.8, linespacing=1.1)
-    c.set_ylabel("$R^2$ added (points)", labelpad=0)
-    clean(c)
-    head(fig, .02, 2.30, "a", "crisis or calm, above the limit")
-    head(fig, 3.18, 2.30, "b", "a planted source")
-    head(fig, 5.18, 2.30, "c", "the tail-state signal")
-    w, h = fig.get_size_inches()
-    fig.text(6.23 / w, 2.13 / h, "dot: signal; grey: moved copies, 90%", ha="center", fontsize=6.2, color=MUTED)
-    save(fig, "summary", FIG, ROOT / "figures/summary.png")
+    save(fig, "real", FIG)
 
 
-# ---------------------------------------------------------------- the tail-state test in full
+# ---------------------------------------------------------------- the tail-state test
 def forecast_test(tail):
-    fig = plt.figure(figsize=(FULL, 3.85))
-    f = pd.read_csv(RES / "tail_features.csv", index_col=0, parse_dates=True)
-    fresh, end = pd.Timestamp("2021-05-01"), f.index[-1]
-    for column, y0, height, col, name in (("signal", 2.84, .64, BLUE, "tail-state signal"), ("correlation", 2.16, .56, INK, "63-day correlation")):
-        ax = axes(fig, .46, y0, 6.48, height)
-        ax.axvspan(fresh, end, color=BAND_BLUE, lw=0)
-        ax.plot(f.index, f[column], color=col, lw=.5)
-        ax.set_xlim(pd.Timestamp("1991-06-01"), end)
-        clean(ax)
-        ax.set_ylabel(name.replace(" ", "\n", 1), labelpad=2, linespacing=1.1)
-        if column == "signal":
-            ax.set_xticklabels([])
-            ax.set_ylim(-2.2, 5.3)
-            label(ax, fresh + pd.Timedelta(days=60), 5.2, "after the July study's\ndata ended", color=BLUES[4], va="top", fontsize=6.8, linespacing=1.1)
-        else:
-            ax.set_ylim(0, 1)
-            ax.set_yticks([0, .5, 1], ["0", "0.5", "1"])
-
+    fig = plt.figure(figsize=(FULL, 1.95))
     b = axes(fig, 1.62, .36, 2.55, 1.30)
-    y, ticks, text = [], [], []
+    ticks, text = [], []
     at = 0.0
     for t in TARGETS:
         for p, short in (("to April 2021", "to Apr 2021"), ("from May 2021", "after"), ("all days", "all days")):
@@ -282,7 +209,8 @@ def forecast_test(tail):
     b.legend(loc="lower left", handletextpad=.1, labelspacing=.15, borderaxespad=.1, fontsize=6.6)
 
     c = axes(fig, 4.72, .36, 2.20, 1.30)
-    for t, col, marker, name in (("change_ahead", BLUES[4], "o", "change in correlation"), ("next_correlation", BLUES[1], "s", "next month's correlation")):
+    for t, col, marker, name in (("change_ahead", BLUES[4], "o", "change in correlation"),
+                                 ("next_correlation", BLUES[1], "s", "next month's correlation")):
         q = tail["history from 1990"][t]
         share = [100 * p["share"] for p in q["planted"]]
         gain = [100 * p["median_gain"] for p in q["planted"]]
@@ -298,7 +226,8 @@ def forecast_test(tail):
     c.axhspan(100 * bottom, 100 * top, color=LIGHT, lw=0, zorder=0)
     c.axhline(0, color=INK, lw=.8)
     for t, col, marker in (("change_ahead", BLUES[4], "o"), ("next_correlation", BLUES[1], "s")):
-        dot(c, 0, 100 * tail["history from 1990"][t]["all days"]["gain"], col, 4.4, marker=marker, hollow=True, clip_on=False, zorder=5)
+        dot(c, 0, 100 * tail["history from 1990"][t]["all days"]["gain"], col, 4.4, marker=marker, hollow=True,
+            clip_on=False, zorder=5)
     c.set_xlim(0, 11)
     c.set_ylim(-1.8, 12.5)
     c.set_xticks([0, 1, 2, 5, 10])
@@ -308,9 +237,8 @@ def forecast_test(tail):
     c.legend(loc="upper left", handletextpad=.1, labelspacing=.15, borderaxespad=.1, fontsize=6.6)
     label(c, 10.9, -1.55, "hollow: the real signal", color=MUTED, ha="right", fontsize=6.4)
     clean(c)
-    head(fig, .02, 3.68, "a", "the signal and the correlation it should lead")
-    head(fig, .02, 1.78, "b", "every forecast against moved copies")
-    head(fig, 4.36, 1.78, "c", "would a real effect be found?")
+    head(fig, .02, 1.80, "a", "every forecast against moved copies")
+    head(fig, 4.36, 1.80, "b", "how often a planted signal is found")
     save(fig, "forecast", FIG)
 
 
@@ -364,35 +292,60 @@ def july(r):
     save(fig, "july", FIG)
 
 
-def table(name, spec, head, rows):
-    body = "\n".join(" & ".join(r) + r" \\" for r in rows)
-    (TAB / f"{name}.tex").write_text(f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{head} \\\\\n\\midrule\n{body}\n\\bottomrule\n"
+def table(name, spec, header, body_rows):
+    body = "\n".join(" & ".join(r) + r" \\" for r in body_rows)
+    (TAB / f"{name}.tex").write_text(f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{header} \\\\\n\\midrule\n{body}\n\\bottomrule\n"
                                      "\\end{tabular}\n", encoding="utf-8", newline="\n")
+
+
+def percent(v, samples):
+    if v == 0:
+        return "none"
+    if v * samples <= 9:
+        return f"{round(v * samples)} paths"
+    return f"{100 * v:.2g}\\%" if v < 0.0995 else f"{100 * v:.0f}\\%"
+
+
+def tables(layer, tail):
+    pc = lambda v: f"{100 * v:.0f}\\%"
+    p = layer["persistence"]
+    body = [[f"Median $r$, {n}"] + [f"{p[k]['median'][m]:.2f}" for k in ("events", "shuffled")]
+            for m, n in zip("ECRV", ("equities", "credit", "rates", "volatility"))]
+    body += [["All four above 0.75"] + [pc(p[k]["all_above_0.75"]) for k in ("events", "shuffled")],
+             ["Lead over the other markets, 95th percentile"] + [f"{p[k]['gap_quantiles'][2]:.3f}" for k in ("events", "shuffled")]]
+    table("persistence", "@{}lcc@{}", "& Ten episodes & Shuffled days", body)
+
+    walks = {(w["window"], w["series"]): w for w in load("random_walks.json")}
+    body = []
+    for window in (50, 100, 200, 500):
+        row = [str(window)]
+        for series in ("walk", "standardized"):
+            w = walks[window, series]
+            row += [f"{w['median']:.3f}", f"{w['quantile_1']:.2f}", percent(w["at_or_below_limit"], w["samples"])]
+        body.append(row)
+    table("walks", "@{}r@{\\hspace{6pt}}ccc@{\\hspace{6pt}}ccc@{}",
+          "& \\multicolumn{3}{c}{Random walk} & \\multicolumn{3}{c}{Standardized} \\\\\n"
+          "Days & median & 1\\% & $\\le0.75$ & median & 1\\% & $\\le0.75$", body)
+
+    body = []
+    for t, name in TARGETS.items():
+        body.append([f"\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{name}}}}}"])
+        for k, period in PERIODS.items():
+            c = tail[t][k]
+            body.append([period.replace(" to ", "--") if k != "all days" else period, f"{c['days']:,}".replace(",", "{,}"),
+                         f"{c['simple']:.3f}", f"${c['gain']:+.3f}$", f"${c['moved_5th']:+.3f}$ to ${c['moved_95th']:+.3f}$",
+                         f"{c['p']:.2f}"])
+    table("forecast", "@{}lccccc@{}", "& Days & Simple & Signal adds & Moved copies add, 90\\% & $p$", body)
 
 
 def main():
     TAB.mkdir(exist_ok=True)
-    layer, tail = (json.loads((RES / f).read_text()) for f in ("layer_test.json", "tail_forecast.json"))
-    lcp(layer)
-    summary(layer, tail["history from 1990"])
+    layer, tail = load("layer_test.json"), load("tail_forecast.json")
+    principle()
+    real()
     forecast_test(tail)
-    july(json.loads((RES / "july_check.json").read_text()))
-
-    pc = lambda v: f"{100 * v:.0f}\\%"
-    p = layer["persistence"]
-    rows = [[f"Median persistence, {n}"] + [f"{p[k]['median'][m]:.2f}" for k in ("events", "shuffled")]
-            for m, n in zip("ECRV", ("equities", "credit", "rates", "volatility"))]
-    rows += [["All four above 0.75"] + [pc(p[k]["all_above_0.75"]) for k in ("events", "shuffled")],
-             ["Lead over the other markets, 95th percentile"] + [f"{p[k]['gap_quantiles'][2]:.3f}" for k in ("events", "shuffled")]]
-    table("persistence", "@{}lcc@{}", "& Ten events & Shuffled days", rows)
-    rows = []
-    for t, name in TARGETS.items():
-        rows.append([f"\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{name}}}}}"])
-        for k, label in PERIODS.items():
-            c = tail["history from 1990"][t][k]
-            rows.append([label.replace(" to ", "--") if k != "all days" else label, f"{c['days']:,}".replace(",", "{,}"),
-                         f"{c['simple']:.3f}", f"${c['gain']:+.3f}$", f"${c['moved_5th']:+.3f}$ to ${c['moved_95th']:+.3f}$", f"{c['p']:.2f}"])
-    table("forecast", "@{}lccccc@{}", "& Days & Simple & Signal adds & Moved copies add, 90\\% & $p$", rows)
+    july(load("july_check.json"))
+    tables(layer, tail["history from 1990"])
 
 
 if __name__ == "__main__":

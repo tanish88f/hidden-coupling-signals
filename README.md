@@ -1,106 +1,91 @@
-# Hidden coupling signals: two ways to see market stress early that did not work
+# Two signals of hidden market coupling that failed, and why
 
 I built two signals to measure market links that ordinary correlation misses. Layered Coupling Pressure (LCP) tries to
 name the market where stress starts. The tail-state signal (SESL) asks whether industries with similar recent extremes
 are about to become more correlated. Both failed on real data. This project shows why, and corrects two conclusions I
 first drew from them.
 
-![Three panels. a: the persistence LCP measures in crises and on shuffled days is nearly the same, between 0.94 and 0.98, far above its limit of 0.75. b: how often LCP finds a planted source, falling from 90% to zero as the other markets become more persistent, with real markets where it is zero; a control with nothing planted shows it naming some source in up to 65% of samples. c: variance explained by the tail-state signal beyond simple statistics, four values near zero, all inside the range of the same signal moved in time.](figures/summary.png)
+![Three panels. a: the lag-one correlation of a series lies on or above the curve sqrt(1-q^2), where q compares daily changes with the spread of the series, so random walks, which have small q, are far above the detector's limit of 0.75. b: what a window of 200 days measures for true persistence 0.3, 0.75, 0.97 and a random walk. c: how often a planted source is named, against the persistence of the other markets: the detector falls to zero, a rule naming the most persistent market falls more slowly, and the chance level is one in three.](figures/principle.png)
 
-**a:** LCP gives the same reading in crises and on shuffled days. **b:** it finds a planted source only when the other
-markets quickly return to normal. Prices do not. **c:** the tail-state signal explains no more of future correlation than
-the same signal moved to the wrong dates.
+**The persistence check cannot work on price levels.** LCP calls a market stressed when the lag-one correlation of its
+main factor exceeds 0.75. For a series with `q < 1` that correlation is at least `sqrt(1 - q^2)`, where `q` compares
+the daily changes of the series with its movement around its mean. For a random walk `q` is small, and prices are close to random walks.
 
 The paper is [paper/main.pdf](paper/main.pdf). It has not been peer reviewed.
 
-## The idea
+## What is proved
 
-- **LCP** follows equities, credit, interest rates and volatility. A market that stops returning to its usual level
-  is under pressure. If only one does, stress may be starting there.
-- **SESL** describes each of 30 industries by its largest losses, gains and drawdowns of the last 63 days, and joins
-  industries with similar extremes in a graph. A tightly connected graph should come before higher correlation.
+| | Result, under the assumptions stated in the paper |
+|---|---|
+| Theorem 1 | For any series with `q < 1`, the lag-one correlation is at least `sqrt(1 - q^2)`, with equality exactly when the changes are orthogonal to the later values. |
+| Corollaries 1 and 2 | A random walk passes any fixed limit below one with probability tending to one; measuring it from its trailing `M`-day mean leaves lag-one autocorrelation `(2M-4)/(2M-1)`. |
+| Theorem 2 | If the values a rule reads have the same law whichever of `K` markets is the source, it names the source at most once in `K` on average. |
+
+Theorem 1, the weights and sums behind Corollary 2 and Theorem 2 on a finite set are also proved in Lean 4 with
+Mathlib: [lean/](lean/).
 
 ## What the data show
 
-| | Real data | When nothing is there |
-|---|---|---|
-| LCP: windows from ten stress episodes in which all four markets look under pressure | 100% | 100% |
-| LCP: windows naming a single source | none of 414 | none of 850 |
-| SESL: variance explained beyond simple statistics, change in correlation, 2005–2026 | −0.1 points | −1.2 to +0.5 points |
-| SESL: the same for next month's correlation | −0.3 points | −1.0 to +1.0 points |
+| Question | Answer |
+|---|---|
+| Does LCP name a source in ten stress episodes? | No single source, in any of them. |
+| Does its persistence check see anything on real data? | No. All four markets pass it in every window of the ten episodes, and on shuffled days too. |
+| Can it find a planted source? | Only when the other markets revert fast: 92% of samples at persistence 0.3, at most 2% from 0.8 up. |
+| Does SESL forecast correlation? | It adds nothing detectable in 5,471 daily forecasts, 2005–2026. |
+| Could that test have found an effect? | Yes: a planted signal explaining 5% of the remaining variance is detected in at least 92% of samples. |
 
-- On real data LCP mostly stops at its checks for jumps (313 of 414 windows) and common shocks (97), before
-  persistence is read.
-- Its persistence test cannot work on price levels. Its limit means that half of a move is gone in 2.4 days, and prices are close to
-  random walks. A planted source is found in 90% of samples when the other markets revert fast and in none when they
-  are as persistent as real ones.
-- The SESL test can see an effect. It finds a planted signal that explains 5% of the remaining variance in at least 92% of samples.
+In June 2026 I read LCP's silence as evidence that crises have no single source. It is not: the detector gives the same
+reading on shuffled days. In July 2026 I reported that SESL cuts the explained variance from 14.4% to 5.6%. Most of that
+came from training the two models on different years.
 
-## Two corrections
-
-- In June 2026 I read LCP's silence as evidence that crises have no single source. It is not. The detector gives the same
-  answer on shuffled days.
-- In July 2026 I reported that SESL cuts the explained variance from 14.4% to 5.6%. Most of that came from training the two
-  models on different years. On the same years the loss is 1.5 points. One part of the signal was also broken.
-
-## Limits
-
-- These tests were designed after the first results were known. They are not registered tests.
-- The June plan was saved minutes before the run and not deposited in a public registry. It is in [record/](record/README.md).
-- The LCP result is about this detector. Stress may still start in one market.
-- A very weak tail-state effect could have been missed.
-
-## Run it
+## Reproduce
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                      # a few seconds
-python plots.py                       # the figure and the paper's tables
+python reproduce.py          # random walks, printed numbers, figures and tables (under a minute)
+python reproduce.py --slow   # also the planted-source simulations (a few minutes more)
+python -m pytest             # checks of the theorems, the code and the saved results
 ```
 
-The market results need data that I cannot redistribute.
+The market analyses need data that cannot be redistributed. With the data present, `reproduce.py` reruns them too:
 
 ```bash
 pip install yfinance
 python data/fetch_prices.py --out data/prices     # for LCP
 python data/fetch_public.py                       # for SESL
-python analysis/layer_test.py                     # about three minutes
-python analysis/tail_forecast.py                  # about two minutes
-python analysis/july_check.py                     # what went wrong in July
 ```
 
-## Where the numbers come from
+## Files
 
-| Result | Script | Saved output |
-|---|---|---|
-| LCP on real, shuffled and simulated markets | `analysis/layer_test.py` | `results/layer_test.json`, `results/layer_windows.csv` |
-| SESL forecasts, moved copies and planted signals | `analysis/tail_forecast.py` | `results/tail_forecast.json`, `results/tail_features.csv` |
-| The July comparison, repeated | `analysis/july_check.py` | `results/july_check.json` |
-| First runs, June and July 2026 | `record/` | `record/june-2026/`, `record/july-2026/` |
+| Path | Content |
+|---|---|
+| `paper/` | the paper, its LaTeX source, figures and tables |
+| `analysis/` | one script per analysis; results go to `results/` |
+| `layers/` | the LCP detector, unchanged since June 2026 |
+| `tail_state.py` | the tail-state signal |
+| `results/` | saved results; `tail_features.csv` holds the daily tail features, so `analysis/tail_forecast.py` needs only the FRED series |
+| `record/` | the June plan and the June and July results, as they were |
+| `data/` | how to fetch the data |
+| `plots.py`, `figstyle.py` | figures and tables |
+| `lean/` | Lean proofs |
+| `reproduce.py`, `tests/` | checks |
 
-## What's here
+Limits: the analyses were designed after the first results were known and are not registered tests. The June plan was
+saved minutes before the run and not deposited in a public registry ([record/](record/README.md)). A very weak
+tail-state effect could have been missed. This is research on measuring risk, not a trading strategy or investment
+advice.
 
-```
-layers/           the LCP detector, unchanged since June 2026
-tail_state.py     the tail-state signal
-analysis/         one script per analysis
-data/             how to fetch the data
-results/          saved output
-record/           the June plan and the first results
-paper/            the paper and its LaTeX source
-tests/            checks of the code and of the saved results
-```
+Version 2.0 adds Theorems 1 and 2. The planted-source simulations were redone with their own random seeds, so that
+they can be rerun without market data; the numbers change by sampling error.
 
-This is research on measuring risk. It is not a trading strategy or investment advice.
+## Cite
 
-To cite the paper: Singh, T. (2026). *Layered Pressure and the Body of the Tail: Two Signals of Hidden Market Coupling That Failed*. Preprint.
-https://github.com/tanish88f/hidden-coupling-signals
-
-DOIs are reserved for the paper (10.6084/m9.figshare.35469010) and the code (10.6084/m9.figshare.35469013). They are not active yet,
-so please cite this repository for now. See also
-[CITATION.cff](CITATION.cff).
+Singh, T. (2026). *Layered Pressure and the Body of the Tail: Two Signals of Hidden Market Coupling That Failed*.
+Working paper, version 2.0. https://github.com/tanish88f/hidden-coupling-signals (see [CITATION.cff](CITATION.cff)).
+DOIs are reserved for the paper (10.6084/m9.figshare.35469010) and the code (10.6084/m9.figshare.35469013); they are
+not active yet, so please cite this repository for now.
 
 ---
 
-© 2026 Tanish Singh · Iowa State University · Code released under the [MIT License](LICENSE). The paper, results and
-figures are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+© 2026 Tanish Singh · Iowa State University · Code under the [MIT License](LICENSE). The paper, results and figures
+under [CC BY 4.0](paper/LICENSE.md).

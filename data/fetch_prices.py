@@ -46,7 +46,7 @@ PUBLIC_PROXY_V1: list[Instrument] = [
     Instrument("XLB", "E_XLB", "E", "log_return", "Materials sector ETF"),
 
     # Credit: ETF proxies. These are not spread changes; they are tradable proxy returns.
-    # The first three are canonical public proxies. The additional corporate-credit
+    # The first three are the standard choices. The additional corporate-credit
     # ETFs are deterministic fallbacks because Yahoo/yfinance availability varies by
     # machine/session and some series have later inceptions. The coverage gate and
     # adaptive common-start rule decide which are retained; no result-dependent tuning.
@@ -62,7 +62,7 @@ PUBLIC_PROXY_V1: list[Instrument] = [
     Instrument("SHYG", "C_SHYG", "C", "log_return", "Short-term high-yield corporate bond ETF fallback; later inception"),
     Instrument("SJNK", "C_SJNK", "C", "log_return", "Short-term high-yield corporate bond ETF fallback; later inception"),
 
-    # Rates: Treasury ETF proxy returns. Institutional replay should use yield changes.
+    # Rates: Treasury ETF returns, standing in for yield changes.
     Instrument("SHY", "R_SHY", "R", "log_return", "1-3Y Treasury ETF"),
     Instrument("IEF", "R_IEF", "R", "log_return", "7-10Y Treasury ETF"),
     Instrument("TLT", "R_TLT", "R", "log_return", "20+Y Treasury ETF"),
@@ -307,8 +307,8 @@ def _choose_adaptive_common_start(
     This is needed for public proxies because some scientifically useful instruments
     such as HYG/JNK do not exist at the requested start date. Penalizing them over
     the entire 2007-present requested range makes the credit layer look artificially
-    too thin. The frozen statistic is unchanged; this only defines the clean public
-    yfinance sample before the harness is invoked.
+    too thin. The detector is unchanged; this only defines the sample it runs
+    on.
     """
     if panel.empty:
         raise ValueError("Cannot choose adaptive start for an empty panel.")
@@ -354,7 +354,7 @@ def clean_and_validate_panel(
     min_coverage: float,
     min_layer_series: dict[str, int],
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str], dict]:
-    """Apply public-proxy hygiene before handing off to the frozen harness.
+    """Clean the panel before the analysis.
 
     The important yfinance-specific rule is adaptive common-start selection. We do
     not weaken the layer-count guard, and nothing in the analysis changes.
@@ -414,7 +414,7 @@ def clean_and_validate_panel(
             "Retry with --chunk-size 1 --sleep 1, or add better local data for the thin layer."
         )
 
-    # Final drop of rows with missing transformed values. Harness will repeat its own policy.
+    # Final drop of rows with missing transformed values.
     before_rows = len(panel)
     panel = panel.dropna(axis=0, how="any")
     controls = controls.reindex(panel.index).ffill(limit=1) if not controls.empty else controls
@@ -446,8 +446,7 @@ def clean_and_validate_panel(
         "min_layer_series": min_layer_series,
         "note": (
             "This is a public yfinance proxy panel. Adaptive common-start selection was used so late-inception "
-            "public proxies are not incorrectly penalized for dates before they existed. This is suitable for a "
-            "first real-data mechanics/non-vacuousness run, not for a final institutional alpha claim."
+            "public proxies are not incorrectly penalized for dates before they existed."
         ),
     }
     return panel, controls, col2layer, report

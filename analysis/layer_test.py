@@ -1,7 +1,7 @@
 """Can the layered-pressure detector name the market where stress starts?
 
-It runs the unchanged detector in layers/ on real markets, on the same returns with the days shuffled, and on simulated
-markets with a planted source.
+It runs the unchanged detector in layers/ on real markets and on the same returns with the days shuffled.
+simulated() builds the markets with a planted source that persistence_check.py uses.
 """
 import json
 import pathlib
@@ -96,7 +96,7 @@ def simulated(base, source, rng, sizes=(13, 5, 4, 4)):
     return np.hstack(cols), idx
 
 
-def main(shuffles=200, samples=200):
+def main(shuffles=200):
     rng = np.random.default_rng(20261222)
     returns, out, rows = load(), {}, []
     for name, (a, b) in {**CALM, **EVENTS}.items():
@@ -131,13 +131,6 @@ def main(shuffles=200, samples=200):
             "second_rule_fires": float(fires(d).mean()), "windows": len(d)}
         for n, d in {"all days": whole, "events": event, "shuffled": null}.items()}
 
-    planted = []
-    for base in (0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95):
-        for source in (0.97, None):
-            hit = [label(*simulated(base, source, rng), seed=s) for s in range(samples)]
-            planted.append({"base": base, "planted": bool(source), "credit_named": hit.count("credit_to_equity") / samples,
-                            "any_source": sum(h in SOURCES for h in hit) / samples})
-    out["planted"] = planted
     (ROOT / "results" / "layer_test.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     return out
 

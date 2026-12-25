@@ -1,0 +1,82 @@
+[
+ {
+  "window": 50,
+  "series": "walk",
+  "samples": 100000,
+  "median": 0.9174603526750911,
+  "quantile_1": 0.6307922406434808,
+  "at_or_below_limit": 0.05731,
+  "floor_above_limit": 0.91162,
+  "smallest_r_minus_floor": 1.7674750552032492e-13
+ },
+ {
+  "window": 50,
+  "series": "standardized",
+  "samples": 20000,
+  "median": 0.9171078027770938,
+  "quantile_1": 0.6334641150278081,
+  "at_or_below_limit": 0.0568,
+  "floor_above_limit": 0.9112,
+  "smallest_r_minus_floor": 3.3937297416741785e-12
+ },
+ {
+  "window": 100,
+  "series": "walk",
+  "samples": 100000,
+  "median": 0.9581130392629587,
+  "quantile_1": 0.8039786996349927,
+  "at_or_below_limit": 0.00215,
+  "floor_above_limit": 0.99469,
+  "smallest_r_minus_floor": 1.3500311979441904e-12
+ },
+ {
+  "window": 100,
+  "series": "standardized",
+  "samples": 20000,
+  "median": 0.9564787447438432,
+  "quantile_1": 0.8077709823778003,
+  "at_or_below_limit": 0.00205,
+  "floor_above_limit": 0.9948,
+  "smallest_r_minus_floor": 1.1967760116249337e-11
+ },
+ {
+  "window": 200,
+  "series": "walk",
+  "samples": 100000,
+  "median": 0.9791261738755914,
+  "quantile_1": 0.9014524316155945,
+  "at_or_below_limit": 0.0,
+  "floor_above_limit": 0.99998,
+  "smallest_r_minus_floor": 2.55351295663786e-14
+ },
+ {
+  "window": 200,
+  "series": "standardized",
+  "samples": 20000,
+  "median": 0.9752153686714271,
+  "quantile_1": 0.8920025635966582,
+  "at_or_below_limit": 0.0,
+  "floor_above_limit": 1.0,
+  "smallest_r_minus_floor": 2.0262458377828807e-11
+ },
+ {
+  "window": 500,
+  "series": "walk",
+  "samples": 100000,
+  "median": 0.9916438769371985,
+  "quantile_1": 0.9600392279730258,
+  "at_or_below_limit": 0.0,
+  "floor_above_limit": 1.0,
+  "smallest_r_minus_floor": 4.773959005888173e-15
+ },
+ {
+  "window": 500,
+  "series": "standardized",
+  "samples": 20000,
+  "median": 0.9853627239554126,
+  "quantile_1": 0.9491868876559578,
+  "at_or_below_limit": 0.0,
+  "floor_above_limit": 1.0,
+  "smallest_r_minus_floor": 1.988520459406118e-12
+ }
+]

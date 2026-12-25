@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite the paper and the software release."
 title: "Layered Pressure and the Body of the Tail: Two Signals of Hidden Market Coupling That Failed"
 type: software
-version: "1.1"
+version: "2.0"
 authors:
   - given-names: "Tanish"
     family-names: "Singh"
@@ -13,12 +13,14 @@ repository-code: "https://github.com/tanish88f/hidden-coupling-signals"
 keywords:
   - systemic risk
   - critical slowing down
+  - unit roots
   - tail dependence
   - correlation forecasting
   - negative results
 abstract: >-
-  Code, saved results and paper on two signals of hidden market coupling, Layered Coupling Pressure and the tail-state
-  signal, with the reasons why both failed on real data.
+  Code, saved results, Lean proofs and paper on two signals of hidden market coupling, Layered Coupling Pressure and
+  the tail-state signal: why a persistence limit on price levels cannot name a source of stress, a limit on any rule
+  that names one, and a forecast test in which the tail-state signal adds nothing detectable.
 # reserved, not active yet: doi: "10.6084/m9.figshare.35469013"
 preferred-citation:
   type: article
